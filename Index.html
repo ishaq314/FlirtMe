@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Flirt Me ЁЯлж - Ultimate Edition (Live)</title>
+    <style>
+        :root {
+            --gold: #FFD700; --dark: #050505; --red: #ff3333;
+            --blue: #00d4ff; --green: #2ecc71; --purple: #a55eea;
+            --glass: rgba(255, 255, 255, 0.05);
+            --pink: #ff1493;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: var(--dark); color: white; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+
+        header { 
+            padding: 15px 20px; background: linear-gradient(145deg, #111, #000); 
+            border-bottom: 2px solid var(--gold); display: flex; 
+            justify-content: space-between; align-items: center; z-index: 100; 
+            box-shadow: 0 4px 20px rgba(255, 215, 0, 0.2);
+        }
+        .header-logo {
+            font-size: 22px; font-weight: 900;
+            background: linear-gradient(to right, var(--gold), #fff, var(--pink));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            text-transform: uppercase; letter-spacing: 2px;
+        }
+
+        #header-ad, #footer-ad { background: #111; text-align: center; color: var(--gold); padding: 8px; display: none; border-bottom: 1px solid var(--gold); font-size: 13px; z-index: 101; }
+        #footer-ad { border-top: 1px solid var(--gold); border-bottom: none; }
+        #popup-ad { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #111; border: 2px solid var(--gold); padding: 20px; z-index: 10000; display: none; border-radius: 10px; width: 80%; text-align: center; box-shadow: 0 0 50px rgba(0,0,0,1); }
+
+        .app-container { display: flex; flex: 1; overflow: hidden; position: relative; }
+        #chat-section { flex: 1; display: flex; flex-direction: column; background: #080808; position: relative; }
+        #messages-box { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+
+        .sidebar { 
+            width: 310px; background: #0a0a0a; border-left: 1px solid #222; 
+            padding: 15px; overflow-y: auto; height: 100%;
+            position: absolute; right: 0; top: 0; z-index: 1000;
+            transform: translateX(100%); transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .sidebar.active { transform: translateX(0); box-shadow: -10px 0 30px rgba(0,0,0,0.9); }
+        .close-sidebar { float: right; color: var(--red); cursor: pointer; font-size: 20px; font-weight: bold; }
+
+        #auth-overlay { position: fixed; inset: 0; background: #000; z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .auth-box { background: #111; padding: 25px; border: 1px solid var(--gold); border-radius: 15px; width: 340px; text-align: center; }
+        .slider-container { width: 100%; height: 65px; margin-top: 15px; overflow: hidden; background: #000; border-radius: 10px; border: 1px solid #222; }
+        .slider-track { display: flex; width: max-content; animation: scroll 12s linear infinite; gap: 12px; padding: 10px; }
+        @keyframes scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        .slider-img { width: 45px; height: 45px; border-radius: 50%; border: 1.5px solid var(--gold); object-fit: cover; }
+
+        .panel-card { background: var(--glass); padding: 12px; border-radius: 12px; margin-bottom: 12px; border: 1px solid #333; backdrop-filter: blur(5px); }
+        .tool-title { color: var(--gold); font-size: 10px; margin-bottom: 10px; border-bottom: 1px solid #333; padding-bottom: 5px; font-weight: bold; letter-spacing: 1px; }
+        
+        .room-item { background: linear-gradient(90deg, #1a1a1a, #111); padding: 10px; margin-bottom: 6px; border-radius: 8px; border-left: 3px solid #444; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .room-item.active { border-left-color: var(--gold); background: rgba(255, 215, 0, 0.1); }
+        
+        .msg { padding: 10px 14px; border-radius: 15px; max-width: 80%; line-height: 1.4; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        .user-msg { align-self: flex-start; background: #222; border-bottom-left-radius: 2px; }
+        .my-msg { align-self: flex-end; background: #1a1a1a; border-right: 3px solid var(--gold); border-bottom-right-radius: 2px; }
+        
+        input, select { width: 100%; padding: 10px; margin-bottom: 8px; background: #000; border: 1px solid #333; color: white; border-radius: 8px; outline: none; }
+        .btn { width: 100%; padding: 10px; cursor: pointer; border: none; font-weight: bold; border-radius: 8px; margin-bottom: 5px; }
+        .btn-gold { background: var(--gold); color: black; }
+        .btn-red { background: var(--red); color: white; }
+        
+        #emoji-box { position: absolute; bottom: 80px; left: 15px; background: #1a1a1a; padding: 10px; border-radius: 10px; border: 1px solid var(--gold); display: none; grid-template-columns: repeat(5, 1fr); gap: 10px; z-index: 200; }
+        .royal-badge { font-size: 14px; margin-right: 4px; }
+        .owner-glow { color: var(--gold); text-shadow: 0 0 10px var(--gold); }
+    </style>
+</head>
+<body>
+
+    <div id="header-ad">Sultan Universe Ad</div>
+
+    <header>
+        <div class="header-logo">Flirt Me ЁЯлж</div>
+        <div id="room-status" style="font-size: 11px; color: var(--blue); font-weight: bold;">тЧП GLOBAL CHAT</div>
+        <div onclick="toggleSidebar()" style="cursor: pointer; font-size: 24px; color: var(--gold);">тШ░</div>
+    </header>
+
+    <div id="auth-overlay">
+        <div class="auth-box">
+            <h2 style="color: var(--gold); margin-bottom: 10px;">FLIRT ME EMPIRE</h2>
+            <div id="auth-error" style="color: var(--red); font-size: 12px; margin-bottom: 10px;"></div>
+            <label for="avatar-input">
+                <img id="preview-avatar" src="https://via.placeholder.com/80?text=USER" style="width: 75px; height: 75px; border-radius: 50%; border: 2px solid var(--gold); cursor: pointer; object-fit: cover; margin-bottom: 5px;">
+            </label>
+            <input type="file" id="avatar-input" hidden onchange="previewAvatar(event)">
+            <input type="text" id="reg-user" placeholder="Username">
+            <input type="password" id="reg-pass" placeholder="Password">
+            <button class="btn btn-gold" onclick="register()">JOIN & CONNECT</button>
+            <div class="slider-container"><div class="slider-track" id="login-slider"></div></div>
+        </div>
+    </div>
+
+    <div id="popup-ad">
+        <h3 style="color: var(--gold)">BROADCAST</h3>
+        <p id="popup-text" style="margin: 15px 0; font-size: 14px;"></p>
+        <button class="btn btn-gold" onclick="this.parentElement.style.display='none'">CLOSE</button>
+    </div>
+
+    <div class="app-container">
+        <main id="chat-section">
+            <div id="messages-box"></div>
+            <div id="emoji-box"></div>
+            <div class="input-bar" style="padding: 12px; background: #111; display: flex; gap: 10px; border-top: 1px solid #222; align-items: center;">
+                <span onclick="toggleEmoji()" style="cursor:pointer; font-size: 20px;">ЁЯШК</span>
+                <label for="img-upload" style="cursor: pointer; font-size: 20px;">ЁЯУ╖</label>
+                <input type="file" id="img-upload" hidden accept="image/*" onchange="shareImage(event)">
+                <input type="text" id="chat-input" style="flex:1; margin:0;" placeholder="Write a message..." onkeypress="if(event.key==='Enter') window.sendMsg()">
+                <button onclick="window.sendMsg()" class="btn-gold" style="border-radius:25px; padding: 8px 18px; width: auto;">тЮд</button>
+            </div>
+        </main>
+
+        <aside class="sidebar" id="app-sidebar">
+            <span class="close-sidebar" onclick="toggleSidebar()">тЬХ</span>
+            <div class="panel-card" style="text-align: center;">
+                <img id="my-profile-pic" src="" style="width: 55px; height: 55px; border-radius: 50%; border: 2px solid var(--gold); margin-bottom: 5px;">
+                <h4 id="my-profile-name" style="color: var(--gold);"></h4>
+                <div id="my-role-badge"></div>
+                <button class="btn-red" style="margin-top: 10px; font-size: 10px; width: 80px;" onclick="location.reload()">LOGOUT</button>
+            </div>
+
+            <div id="owner-staff-hub" style="display: none;">
+                <div class="panel-card" style="border-color: var(--purple);">
+                    <div class="tool-title">ЁЯСС OWNER POWER HUB</div>
+                    <small>Ads Control</small>
+                    <input type="text" id="ad-text" placeholder="Ad Text Content">
+                    <button class="btn btn-gold" style="font-size:11px;" onclick="manageAds('on')">AD ON</button>
+                    <button class="btn btn-red" style="font-size:11px;" onclick="manageAds('off')">AD OFF</button>
+                </div>
+            </div>
+
+            <div class="panel-card"><div class="tool-title">ЁЯМР ROOMS LIST</div><div id="rooms-list"></div></div>
+            <div class="panel-card"><div class="tool-title">ЁЯСе ONLINE USERS</div><div id="online-users"></div></div>
+        </aside>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCC4D7Aa2ciP6U_pHjD9Xy4P3wFmNUCuhI",
+            authDomain: "ishaq-1c89c.firebaseapp.com",
+            projectId: "ishaq-1c89c",
+            storageBucket: "ishaq-1c89c.firebasestorage.app",
+            messagingSenderId: "142834469975",
+            appId: "1:142834469975:web:b6e05ba6162d2375986712"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const _O = "rimsha"; const _P = "aXNoYXEzMTMj";
+        window.me = { name: "", role: "user", avatar: "", muted: false };
+        let rooms = ["Global Chat", "Friendship", "VIP Zone"];
+        let currentRoom = "Global Chat";
+
+        window.onload = () => {
+            const slider = document.getElementById('login-slider');
+            for(let i=0; i<8; i++) { slider.innerHTML += `<img src="https://i.pravatar.cc/100?u=${i}" class="slider-img">`; }
+            renderRooms();
+        };
+
+        window.previewAvatar = (e) => {
+            const r = new FileReader(); r.onload = () => { document.getElementById('preview-avatar').src = r.result; window.me.avatar = r.result; }; r.readAsDataURL(e.target.files[0]);
+        };
+
+        window.register = () => {
+            const u = document.getElementById('reg-user').value.trim();
+            const p = document.getElementById('reg-pass').value;
+            if(!u) return;
+
+            if(u.toLowerCase() === _O && btoa(p) === _P) {
+                window.me.role = 'owner';
+                document.getElementById('owner-staff-hub').style.display = 'block';
+            }
+
+            window.me.name = u;
+            if(!window.me.avatar) window.me.avatar = `https://i.pravatar.cc/100?u=${u}`;
+            
+            document.getElementById('auth-overlay').style.display = 'none';
+            document.getElementById('my-profile-pic').src = window.me.avatar;
+            document.getElementById('my-profile-name').innerText = u;
+            
+            // Firebase Listener Start
+            listenMessages();
+        };
+
+        window.sendMsg = async () => {
+            const i = document.getElementById('chat-input');
+            if(i.value.trim() !== "") {
+                const text = i.value;
+                i.value = "";
+                await addDoc(collection(db, "messages"), {
+                    user: window.me.name,
+                    text: text,
+                    avatar: window.me.avatar,
+                    role: window.me.role,
+                    room: currentRoom,
+                    time: serverTimestamp()
+                });
+            }
+        };
+
+        function listenMessages() {
+            const q = query(collection(db, "messages"), orderBy("time", "asc"));
+            onSnapshot(q, (snapshot) => {
+                const box = document.getElementById('messages-box');
+                box.innerHTML = "";
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    if(data.room === currentRoom) {
+                        appendMsgUI(data);
+                    }
+                });
+                box.scrollTop = box.scrollHeight;
+            });
+        }
+
+        function appendMsgUI(data) {
+            const box = document.getElementById('messages-box');
+            const d = document.createElement('div');
+            const isMe = data.user === window.me.name;
+            d.className = `msg ${isMe ? 'my-msg' : 'user-msg'}`;
+            const badge = data.role === 'owner' ? '<span class="royal-badge owner-glow">ЁЯСС</span>' : '';
+            d.innerHTML = `<div style="display:flex;align-items:center;gap:5px;margin-bottom:3px;"><img src="${data.avatar}" style="width:18px;height:18px;border-radius:50%;"><strong>${badge}${data.user}</strong></div><div>${data.text}</div>`;
+            box.appendChild(d);
+        }
+
+        function renderRooms() {
+            const rl = document.getElementById('rooms-list'); rl.innerHTML = "";
+            rooms.forEach(r => {
+                rl.innerHTML += `<div class="room-item ${r===currentRoom?'active':''}" onclick="switchRoom('${r}')">${r}</div>`;
+            });
+        }
+
+        window.switchRoom = (r) => { currentRoom = r; document.getElementById('room-status').innerText = "тЧП " + r.toUpperCase(); renderRooms(); listenMessages(); };
+        window.toggleSidebar = () => document.getElementById('app-sidebar').classList.toggle('active');
+        window.toggleEmoji = () => { const b = document.getElementById('emoji-box'); b.style.display = b.style.display==='grid'?'none':'grid'; };
+        window.manageAds = (s) => { document.getElementById('header-ad').style.display = (s==='on'?'block':'none'); };
+
+    </script>
+</body>
+</html>
